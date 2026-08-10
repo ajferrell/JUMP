@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
+from uuid import uuid4
 
 
 CENT = Decimal("0.01")
@@ -46,10 +47,8 @@ class Transaction(ABC):
 
 
 class Account(Transaction, ABC):
-    _next_number = 1000
-
     def __init__(self, owner_name, opening_balance=0):
-        self._account_number = self._new_account_number()
+        self._account_number = f"ACCT-{uuid4().hex[:8].upper()}"
         self._owner_name = owner_name.strip()
         self._balance = money(opening_balance)
         self._history = []
@@ -60,11 +59,6 @@ class Account(Transaction, ABC):
             raise ValueError("Opening balance cannot be negative.")
 
         self._record("OPEN", self._balance)
-
-    @classmethod
-    def _new_account_number(cls):
-        Account._next_number += 1
-        return f"ACCT-{Account._next_number}"
 
     @property
     def account_number(self):

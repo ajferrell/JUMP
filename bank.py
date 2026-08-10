@@ -1,21 +1,16 @@
+from uuid import uuid4
+
 from accounts import CheckingAccount, SavingsAccount
 
 
 class Customer:
-    _next_id = 2000
-
     def __init__(self, name):
-        self._customer_id = self._new_customer_id()
+        self._customer_id = f"CUST-{uuid4().hex[:8].upper()}"
         self._name = name.strip()
         self._accounts = []
 
         if not self._name:
             raise ValueError("Customer name cannot be blank.")
-
-    @classmethod
-    def _new_customer_id(cls):
-        Customer._next_id += 1
-        return f"CUST-{Customer._next_id}"
 
     @property
     def customer_id(self):
