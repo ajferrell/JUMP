@@ -1,7 +1,7 @@
 # JUMP Bank REST API
 
 FastAPI backend for the Bank Management System using a small layered/MVC-style
-structure and in-memory storage.
+structure and MongoDB Atlas storage.
 
 ## Architecture
 
@@ -10,7 +10,8 @@ app/
   main.py              # FastAPI entry point
   routers/            # HTTP routes, request handling, status codes
   logic/              # Business rules
-  data/               # In-memory storage
+  database.py         # Shared MongoDB client and indexes
+  data/               # MongoDB repositories
   models/             # Pydantic request/response models
 ```
 
@@ -27,6 +28,14 @@ From this directory:
 ```powershell
 python -m pip install -r requirements.txt
 python -m uvicorn app.main:app --reload
+```
+
+Before starting the API, create `atlas-credentials.env` with the Atlas
+connection string. The credential file is ignored by Git.
+
+```dotenv
+MONGODB_URI=mongodb+srv://...
+MONGODB_DATABASE=jump_bank
 ```
 
 When you run that command directly, Uvicorn stays attached to the terminal. Stop
@@ -158,12 +167,17 @@ duplicate customer emails, `account_logic.py` requires an account to belong to
 an existing customer, and `transaction_logic.py` prevents same-account transfers
 and transfers with insufficient funds.
 
-Data files own the in-memory dictionaries. They are intentionally simple so the
-storage can be replaced later without rewriting the routers.
+Data files own MongoDB collection operations. `app/database.py` creates one
+shared asynchronous MongoDB client, verifies the connection at startup, and
+creates the indexes used by the API.
 
 Model files define the request and response JSON shapes using Pydantic. FastAPI
 uses these models for validation, JSON conversion, and the generated `/docs`
 page.
 
-The current storage is in-memory, so all customers, accounts, and transactions
-reset when the server restarts.
+Customers, accounts, and transactions persist in the `jump_bank` MongoDB
+database across application restarts.
+
+Transfers currently perform their MongoDB writes sequentially. A follow-up
+change will wrap the debit, credit, and transaction record in one atomic MongoDB
+transaction.

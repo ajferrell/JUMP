@@ -17,12 +17,12 @@ router = APIRouter(prefix="/customers", tags=["customers"])
     response_model=CustomerRead,
     status_code=status.HTTP_201_CREATED,
 )
-def create_customer(
+async def create_customer(
     payload: CustomerCreate,
     logic: CustomerLogic = Depends(get_customer_logic),
 ):
     try:
-        return logic.create_customer(payload)
+        return await logic.create_customer(payload)
     except DuplicateCustomerError as error:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -36,19 +36,19 @@ def create_customer(
 
 
 @router.get("", response_model=list[CustomerRead])
-def list_customers(
+async def list_customers(
     logic: CustomerLogic = Depends(get_customer_logic),
 ):
-    return logic.list_customers()
+    return await logic.list_customers()
 
 
 @router.get("/{customer_id}", response_model=CustomerRead)
-def get_customer(
+async def get_customer(
     customer_id: str,
     logic: CustomerLogic = Depends(get_customer_logic),
 ):
     try:
-        return logic.get_customer(customer_id)
+        return await logic.get_customer(customer_id)
     except CustomerNotFoundError as error:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -57,13 +57,13 @@ def get_customer(
 
 
 @router.put("/{customer_id}", response_model=CustomerRead)
-def update_customer(
+async def update_customer(
     customer_id: str,
     payload: CustomerUpdate,
     logic: CustomerLogic = Depends(get_customer_logic),
 ):
     try:
-        return logic.update_customer(customer_id, payload)
+        return await logic.update_customer(customer_id, payload)
     except CustomerNotFoundError as error:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -82,12 +82,12 @@ def update_customer(
 
 
 @router.delete("/{customer_id}", response_model=CustomerRead)
-def deactivate_customer(
+async def deactivate_customer(
     customer_id: str,
     logic: CustomerLogic = Depends(get_customer_logic),
 ):
     try:
-        return logic.deactivate_customer(customer_id)
+        return await logic.deactivate_customer(customer_id)
     except CustomerNotFoundError as error:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

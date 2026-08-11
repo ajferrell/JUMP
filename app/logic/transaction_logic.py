@@ -1,12 +1,15 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from uuid import uuid4
 
 from fastapi import Depends
 
 from app.data.account_data import AccountData, get_account_data
 from app.data.transaction_data import TransactionData, get_transaction_data
-from app.logic.account_logic import AccountNotFoundError
 from app.models.transaction import TransactionRead, TransferCreate
+
+
+class AccountNotFoundError(Exception):
+    pass
 
 
 class TransferError(Exception):
@@ -18,15 +21,15 @@ class TransactionLogic:
         self._accounts = accounts
         self._transactions = transactions
 
-    def transfer(self, payload: TransferCreate) -> TransactionRead:
+    async def transfer(self, payload: TransferCreate) -> TransactionRead:
         from_account_id = payload.from_account_id.strip().upper()
         to_account_id = payload.to_account_id.strip().upper()
 
         if from_account_id == to_account_id:
             raise TransferError("Cannot transfer to the same account.")
 
-        from_account = self._accounts.get(from_account_id)
-        to_account = self._accounts.get(to_account_id)
+        from_account = await self._accounts.get(from_account_id)
+        to_account = await self._accounts.get(to_account_id)
         if from_account is None or to_account is None:
             raise AccountNotFoundError("One or both accounts were not found.")
         if not from_account.is_active or not to_account.is_active:
@@ -34,12 +37,12 @@ class TransactionLogic:
         if from_account.balance < payload.amount:
             raise TransferError("Insufficient funds.")
 
-        self._accounts.update(
+        await self._accounts.update(
             from_account.model_copy(
                 update={"balance": from_account.balance - payload.amount}
             )
         )
-        self._accounts.update(
+        await self._accounts.update(
             to_account.model_copy(update={"balance": to_account.balance + payload.amount})
         )
 
@@ -51,14 +54,14 @@ class TransactionLogic:
             amount=payload.amount,
             created_at=datetime.now(timezone.utc),
         )
-        return self._transactions.add(transaction)
+        return await self._transactions.add(transaction)
 
-    def list_transactions(
+    async def list_transactions(
         self,
-        start_date=None,
+        start_date: date | None = None,
         transaction_type: str | None = None,
     ) -> list[TransactionRead]:
-        return self._transactions.list(
+        return await self._transactions.list(
             start_date=start_date,
             transaction_type=transaction_type,
         )
