@@ -1,4 +1,48 @@
-# React + TypeScript + Vite
+# JUMP Bank frontend
+
+React and TypeScript frontend for the JUMP Bank FastAPI service. The current UI
+implements customer listing, creation, editing, and deactivation.
+
+## Development
+
+Start FastAPI from the repository root:
+
+```powershell
+python -m uvicorn app.main:app --reload
+```
+
+In another terminal, start the frontend:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Vite forwards browser requests under `/api` to FastAPI at
+`http://127.0.0.1:8000`, so local development does not require cross-origin
+requests.
+
+## API types
+
+With FastAPI running, regenerate the TypeScript API contract after changing
+routes or Pydantic models:
+
+```powershell
+npm run generate:api
+```
+
+`src/api/schema.d.ts` is generated from FastAPI's `/openapi.json` and should not
+be edited manually.
+
+## Tooling
+
+- Vite runs and builds the frontend.
+- `openapi-typescript` generates the API contract.
+- `openapi-fetch` makes type-checked HTTP requests.
+- React's built-in state and effects manage the customer screen.
+
+<!-- Vite starter notes retained below for reference. -->
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
