@@ -1,7 +1,7 @@
 # JUMP Bank frontend
 
-React and TypeScript frontend for the JUMP Bank FastAPI service. The current UI
-implements customer listing, creation, editing, and deactivation.
+React and TypeScript frontend for the JUMP Bank FastAPI service. The UI covers
+the customer, account, and transaction endpoints exposed by the backend.
 
 ## Development
 

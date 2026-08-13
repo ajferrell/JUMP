@@ -123,7 +123,7 @@ export function CustomersPage() {
   }
 
   return (
-    <div className="customer-layout">
+    <div className="feature-layout">
       <section className="panel list-panel" aria-labelledby="customer-list-title">
         <div className="panel-heading list-heading">
           <div>
